@@ -5,13 +5,13 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { BUSINESS } from '@/lib/site';
 
-const NAV = [
+const NAV: { href: string; label: string; cta?: boolean }[] = [
   { href: '/', label: 'Home' },
   { href: '/coaching', label: 'Coaching' },
   { href: '/programs', label: 'Programs' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
-  { href: '/client-login', label: 'Client Login' },
+  { href: '/client-login', label: 'Client Login', cta: true },
 ];
 
 export default function SiteHeader() {
@@ -67,11 +67,10 @@ export default function SiteHeader() {
               key={n.href}
               href={n.href}
               onClick={close}
-              className={
-                (n.href === '/' ? pathname === '/' : pathname === n.href || pathname.startsWith(`${n.href}/`))
-                  ? 'active'
-                  : ''
-              }
+              className={[
+                n.cta ? 'nav-login' : '',
+                (n.href === '/' ? pathname === '/' : pathname === n.href || pathname.startsWith(`${n.href}/`)) ? 'active' : '',
+              ].filter(Boolean).join(' ')}
             >
               {n.label}
             </Link>

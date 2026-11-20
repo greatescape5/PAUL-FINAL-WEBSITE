@@ -182,6 +182,13 @@ em { font-style: italic; }
 .nav-links a { color: #fff; font-weight: 600; font-size: 0.98rem; }
 .nav-links a:hover { color: var(--blue-mist); }
 .nav-links a.active { color: var(--red); }
+/* Client Login reads as a red CTA button, not a plain nav link. */
+.nav-links a.nav-login {
+  background: var(--red); color: #fff; padding: 9px 18px; border-radius: 8px;
+  line-height: 1; white-space: nowrap; transition: background 0.15s ease;
+}
+.nav-links a.nav-login:hover,
+.nav-links a.nav-login.active { background: var(--red-deep); color: #fff; }
 .nav-social { display: flex; align-items: center; gap: 14px; }
 .nav-social a { color: #fff; display: inline-flex; opacity: 0.9; }
 .nav-social a:hover { color: var(--blue-mist); opacity: 1; }
@@ -639,6 +646,11 @@ input:focus, select:focus, textarea:focus {
   .nav-links.open { display: flex; }
   .nav-links a { padding: 14px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); text-align: center; }
   .nav-links a:last-child { border-bottom: none; }
+  /* Red CTA button, centered in the menu with no divider line. */
+  .nav-links a.nav-login {
+    align-self: center; width: auto; min-width: 190px;
+    margin: 16px auto 4px; padding: 14px 24px; border-bottom: none; border-radius: 10px;
+  }
   .nav-social {
     position: static; justify-content: center; gap: 30px;
     padding: 18px 0 2px;
