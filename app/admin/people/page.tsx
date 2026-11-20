@@ -17,6 +17,28 @@ const SEGMENTS: { key: Lifecycle; label: string }[] = [
 
 const money = (n: number | null) => (n == null ? '—' : `$${Math.round(n).toLocaleString()}`);
 
+// Days since a timestamp (null → null).
+function daysSince(iso: string | null): number | null {
+  if (!iso) return null;
+  return Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+}
+// Compact "how long ago" label for the last-contacted column.
+function sinceLabel(iso: string | null): string {
+  const d = daysSince(iso);
+  if (d == null) return 'No contact';
+  if (d <= 0) return 'Today';
+  if (d === 1) return 'Yesterday';
+  if (d < 7) return `${d}d ago`;
+  if (d < 30) return `${Math.floor(d / 7)}w ago`;
+  if (d < 365) return `${Math.floor(d / 30)}mo ago`;
+  return `${Math.floor(d / 365)}y ago`;
+}
+// Exact date for the hover tooltip.
+function exactDate(iso: string | null): string {
+  if (!iso) return 'No note, form, or check-in logged yet';
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
 // Is this tier name essentially just the price (e.g. seeded "$299")? If so we
 // treat it as having no real package name and just show the price.
 function priceLike(name: string, rate: number) {
@@ -144,9 +166,13 @@ export default function PeoplePage() {
           <div className="nm">{c.full_name}{c.needs_review && ' ⚠️'}</div>
           <div className="meta">{c.email || c.phone || 'No contact info'}</div>
         </div>
-        <div className="right">
-          {(c.lifecycle === 'client' || c.lifecycle === 'paused') && <span className="rate">{money(c.monthly_rate)}</span>}
-          {c.lifecycle === 'lead' && c.stage_name && <span>{c.stage_name}</span>}
+        <div className="right" title={`Last contacted: ${exactDate(c.last_contacted_at)}`}>
+          {(() => {
+            const d = daysSince(c.last_contacted_at);
+            const stale = d == null || d >= 21;
+            return <span className={`last-contact${stale ? ' stale' : ''}`}>{sinceLabel(c.last_contacted_at)}</span>;
+          })()}
+          <span className="last-contact-cap">last contact</span>
         </div>
       </div>
     );
