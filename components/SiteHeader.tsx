@@ -11,6 +11,7 @@ const NAV = [
   { href: '/programs', label: 'Programs' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
+  { href: '/client-login', label: 'Client Login' },
 ];
 
 export default function SiteHeader() {
