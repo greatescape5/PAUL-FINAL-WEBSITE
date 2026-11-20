@@ -7,15 +7,16 @@ import CompleteFollowUpSheet from '@/components/crm/CompleteFollowUpSheet';
 import CompleteCheckInSheet from '@/components/crm/CompleteCheckInSheet';
 import {
   getContact, setLifecycle, undoLastChange, scheduleRateChange, setRateNow, addNote,
-  setFollowUp, clearReview, updateContactInfo, setStage, getStages, getTiers,
+  clearReview, updateContactInfo, setStage, getStages, getTiers,
   getCheckIns, addCheckIn, deleteCheckIn, checkInNoteLabels,
   getFollowUps,
   LIFECYCLE_LABEL, LIFECYCLE_COLOR, LIFECYCLE_ORDER,
   type Contact, type Activity, type RateChange, type Lifecycle, type CheckIn, type FollowUp, type Stage, type Tier,
 } from '@/lib/crm';
 
-// Common accountability check-in types (matches how the legacy sheet was used).
-const CHECKIN_KINDS = ['Face call check-in', 'Thank you', 'Text check-in', 'Progress review', 'Nutrition check-in'];
+// Touchpoint types. "Follow-up" is the default (replaces the old separate
+// follow-up button); the rest are accountability check-in types.
+const CHECKIN_KINDS = ['Follow-up', 'Face call check-in', 'Thank you', 'Text check-in', 'Progress review', 'Nutrition check-in'];
 
 const money = (n: number | null | undefined) => (n == null ? '—' : `$${Math.round(n).toLocaleString()}`);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -57,7 +58,7 @@ function activityText(a: Activity): { kind: string; text: string } {
   }
 }
 
-type Sheet = null | 'status' | 'followup' | 'note' | 'edit';
+type Sheet = null | 'status' | 'note' | 'edit';
 
 export default function ContactDetailPage() {
   const params = useParams<{ id: string }>();
@@ -190,8 +191,7 @@ export default function ContactDetailPage() {
 
         <div className="action-row">
           <button className="action-btn primary" onClick={() => setSheet('status')}>Change status</button>
-          <button className="action-btn" onClick={() => setAddingCheckIn(true)}>Add check-in</button>
-          <button className="action-btn" onClick={() => setSheet('followup')}>Set follow-up</button>
+          <button className="action-btn" onClick={() => setAddingCheckIn(true)}>Follow-up / check-in</button>
           <button className="action-btn" onClick={() => setSheet('note')}>Add note</button>
         </div>
       </div>
@@ -230,13 +230,13 @@ export default function ContactDetailPage() {
         </>
       )}
 
-      {/* Accountability check-ins */}
+      {/* Follow-ups & check-ins */}
       <div className="crm-group-title">
-        Accountability check-ins{checkIns.length > 0 && <span className="count" style={{ marginLeft: 8 }}>{checkIns.length}</span>}
+        Follow-ups &amp; check-ins{checkIns.length > 0 && <span className="count" style={{ marginLeft: 8 }}>{checkIns.length}</span>}
       </div>
       <div className="crm-card">
         {checkIns.length === 0 ? (
-          <p style={{ color: 'var(--crm-ink-soft)', padding: '16px 18px' }}>No check-ins logged yet.</p>
+          <p style={{ color: 'var(--crm-ink-soft)', padding: '16px 18px' }}>No follow-ups or check-ins yet.</p>
         ) : (
           checkIns.map((ci) => {
             const pending = ci.completed_at == null;
@@ -366,7 +366,8 @@ function CheckInSheet({
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <h3>Add check-in</h3>
+        <h3>Follow-up / check-in</h3>
+        <p className="hint">Schedule or log a touchpoint. It shows on Today when due and counts as last contact.</p>
         <div className="field">
           <label>Type</label>
           <select value={kind} onChange={(e) => setKind(e.target.value)}>
@@ -409,7 +410,6 @@ function ActionSheet({
   const [lifecycle, setLifecycleChoice] = useState<Lifecycle>(c.lifecycle);
   const [expectedReturn, setExpectedReturn] = useState('');
   const [note, setNote] = useState('');
-  const [followUp, setFollowUpDate] = useState(c.follow_up_on ?? '');
   const [rate, setRate] = useState('');
   const [rateTierId, setRateTierId] = useState('');
   const [effective, setEffective] = useState(today());
@@ -500,21 +500,6 @@ function ActionSheet({
                 })}>
                 Save
               </button>
-            </div>
-          </>
-        )}
-
-        {kind === 'followup' && (
-          <>
-            <h3>Set follow-up date</h3>
-            <p className="hint">This shows up on Today when it comes due.</p>
-            <div className="field">
-              <label>Follow up on</label>
-              <input type="date" value={followUp} onChange={(e) => setFollowUpDate(e.target.value)} />
-            </div>
-            <div className="sheet-actions">
-              <button className="ghost" onClick={() => onDone(() => setFollowUp(c.id, null))}>Clear</button>
-              <button className="go" disabled={busy || !followUp} onClick={() => onDone(() => setFollowUp(c.id, followUp))}>Save</button>
             </div>
           </>
         )}
