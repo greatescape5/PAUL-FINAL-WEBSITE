@@ -19,6 +19,9 @@ export const BUSINESS = {
   phoneE164: '+12086278025',
   email: 'paul@flowmotionpersonaltraining.com',
 
+  // Display name shown as the "from" sender on outgoing emails.
+  emailSenderName: 'Paul Sundquist',
+
   // He coaches remotely — city/region only, no street address.
   address: {
     street: '',
