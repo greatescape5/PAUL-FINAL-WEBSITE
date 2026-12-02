@@ -1,13 +1,20 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import SiteHeader from '@/components/SiteHeader';
 
 // Elegant serif matching the Flow Motion logo wordmark — used for select display
 // headings. The body stays on the Helvetica system stack.
-const logoFont = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600'],
+//
+// Self-hosted (next/font/local) rather than next/font/google so the production
+// build never has to fetch from Google Fonts at build time — a cold Vercel
+// build with no cache was intermittently failing that fetch. The .woff2 is the
+// latin-subset variable file; weights 500 and 600 are instances of it.
+const logoFont = localFont({
+  src: [
+    { path: './fonts/cormorant-garamond-latin.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/cormorant-garamond-latin.woff2', weight: '600', style: 'normal' },
+  ],
   variable: '--font-logo',
   display: 'swap',
 });
